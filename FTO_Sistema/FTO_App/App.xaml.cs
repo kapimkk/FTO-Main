@@ -8,6 +8,10 @@ namespace FTO_App
     {
         protected override void OnStartup(StartupEventArgs e)
         {
+            // Primeira coisa, antes de qualquer janela: o sistema é sempre pt-BR, não importa o
+            // formato regional do Windows (em formato americano 08/12 virava 12 de agosto).
+            CulturaApp.Aplicar();
+
             // Sem isto, qualquer falha não tratada em um clique (ex.: queda do PostgreSQL no meio
             // de um DELETE) fecha o sistema na cara do usuário e perde o que estava na tela.
             DispatcherUnhandledException += (_, args) =>

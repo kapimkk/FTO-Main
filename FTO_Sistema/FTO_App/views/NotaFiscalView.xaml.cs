@@ -1061,10 +1061,8 @@ namespace FTO_App.Views
             object? v = Database.Field(r, coluna);
             if (v is DateTime dt) return dt;
 
-            string s = v?.ToString() ?? "";
-            if (string.IsNullOrWhiteSpace(s)) return padrao;
-            if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)) return iso;
-            return DateTime.TryParse(s, PtBr, DateTimeStyles.None, out var br) ? br : padrao;
+            // Nunca TryParse com InvariantCulture: ela é americana e lia 08/12 como 12 de agosto.
+            return CulturaApp.TentarLerData(v?.ToString(), out var data) ? data : padrao;
         }
     }
 }

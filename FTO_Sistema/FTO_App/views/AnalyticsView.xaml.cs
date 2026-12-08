@@ -501,10 +501,8 @@ namespace FTO_App.Views
         private static DateTime ParseDate(object? o)
         {
             if (o == null || o == DBNull.Value) return DateTime.Today;
-            string s = o.ToString() ?? "";
-            if (DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d)) return d;
-            if (DateTime.TryParse(s, out DateTime d2)) return d2;
-            return DateTime.Today;
+            if (o is DateTime dt) return dt;
+            return CulturaApp.TentarLerData(o.ToString(), out var d) ? d : DateTime.Today;
         }
     }
 }

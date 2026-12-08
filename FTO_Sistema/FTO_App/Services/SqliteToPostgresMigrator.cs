@@ -351,7 +351,7 @@ namespace FTO_App.Services
         private static void AddDataHora(NpgsqlCommand cmd, string p, SQLiteDataReader r, string col)
         {
             string bruto = Col(r, col);
-            object valor = DateTime.TryParse(bruto, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt)
+            object valor = CulturaApp.TentarLerData(bruto, out var dt)
                 ? DateTime.SpecifyKind(dt, DateTimeKind.Unspecified)
                 : DBNull.Value;
             cmd.Parameters.AddWithValue(p, valor);
@@ -408,14 +408,7 @@ namespace FTO_App.Services
 
         private static object DbNull(string? s) => string.IsNullOrWhiteSpace(s) ? DBNull.Value : s;
 
-        private static DateTime? ParseDateOrNull(string? s)
-        {
-            if (string.IsNullOrWhiteSpace(s)) return null;
-            if (DateTime.TryParse(s, CultureInfo.GetCultureInfo("pt-BR"), DateTimeStyles.None, out var d)) return d.Date;
-            if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d2)) return d2.Date;
-            if (DateTime.TryParseExact(s, new[] { "yyyy-MM-dd", "dd/MM/yyyy", "yyyy-MM-dd HH:mm:ss" },
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var d3)) return d3.Date;
-            return null;
-        }
+        private static DateTime? ParseDateOrNull(string? s) =>
+            CulturaApp.LerDataOuNulo(s)?.Date;
     }
 }

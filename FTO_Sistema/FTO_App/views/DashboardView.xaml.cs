@@ -202,16 +202,8 @@ namespace FTO_App.Views
             string dateStr = value.ToString()?.Trim() ?? "";
             if (string.IsNullOrEmpty(dateStr)) return DateTime.Today;
 
-            if (DateTime.TryParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dtIso))
-                return dtIso;
-
-            if (DateTime.TryParseExact(dateStr, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dtIsoFull))
-                return dtIsoFull;
-
-            if (DateTime.TryParse(dateStr, new CultureInfo("pt-BR"), DateTimeStyles.None, out DateTime dtBr))
-                return dtBr;
-
-            return DateTime.Today;
+            if (value is DateTime dt) return dt;
+            return CulturaApp.TentarLerData(dateStr, out var data) ? data : DateTime.Today;
         }
 
         private void LoadData()

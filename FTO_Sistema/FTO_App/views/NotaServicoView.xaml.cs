@@ -663,7 +663,7 @@ namespace FTO_App.Views
             XMotivo = Col(r, "xmotivo"),
             XmlEnviado = Col(r, "xmlenviado"),
             XmlAutorizado = Col(r, "xmlautorizado"),
-            DataCadastro = DateTime.TryParse(Col(r, "datacadastro"), out var dcad) ? dcad : DateTime.Now
+            DataCadastro = LerData(r, "datacadastro", DateTime.Now)
         };
 
         /// <summary>
@@ -676,12 +676,8 @@ namespace FTO_App.Views
             if (v is DateTime dt) return dt;
             if (v is DateOnly d) return d.ToDateTime(TimeOnly.MinValue);
 
-            string s = v?.ToString() ?? "";
-            if (string.IsNullOrWhiteSpace(s)) return padrao;
-            return DateTime.TryParse(s, System.Globalization.CultureInfo.InvariantCulture,
-                       System.Globalization.DateTimeStyles.None, out var iso)
-                ? iso
-                : (DateTime.TryParse(s, out var qualquer) ? qualquer : padrao);
+            // Nunca TryParse com InvariantCulture: ela é americana e lia 08/12 como 12 de agosto.
+            return CulturaApp.TentarLerData(v?.ToString(), out var data) ? data : padrao;
         }
 
         private static string Col(IDataRecord r, string name, string def = "")
